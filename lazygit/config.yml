@@ -1,8 +1,18 @@
+gui:
+  sidePanelWidth: 0.25 # 1/3 => 1/4; diff gets the rest
+  expandFocusedSidePanel: true # focused list grows; idle branches/stash shrink
+  expandedSidePanelWeight: 3 # focused panel = 3x a non-focused one
+  showCommandLog: false # '@' still toggles it
+  showRandomTip: false
+  showRootItemInFileTree: false # drops the "/" row
+  showBottomLine: false # hint row; '?' still lists keys
 git:
   diffRenderers:
     # {{colorScheme}} => terminal bg (rex answers OSC 11); {{width}} => bg fill stops at view edge
     # bgs: vesper.nvim palette{,_light}.lua added/deleted blended 15% toward bg
+    # decoration none => 1-line hunk/file headers instead of 3-line boxes
     - colorArg: always
       command: >-
         delta --paging=never --{{colorScheme}} --line-numbers --syntax-theme=ansi --width={{width}}
+        --hunk-header-decoration-style=none --file-decoration-style=none
         {{if eq .colorScheme "light"}}--plus-style='syntax "#d8e9e4"' --minus-style='syntax "#f3dfdf"'{{else}}--plus-style='syntax "#253430"' --minus-style='syntax "#342121"'{{end}}
