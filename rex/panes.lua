@@ -17,13 +17,20 @@ local DIRECTIONS = {
   down = { axis = 'vertical', side = 'after', opposite = 'up', step = { 0, 1 } },
 }
 
--- layer holding `block_id`, tiled or floating => layer; detached / unknown => nil
-local function layer_find(session_id, block_id)
-  local view, err = rex.call('session.view', { session_id = session_id })
+-- rex.call => result; err => raise
+local function call(method, params)
+  assert(type(method) == 'string')
+  assert(type(params) == 'table')
+  local result, err = rex.call(method, params)
   if err ~= nil then
     error(err, 0)
   end
+  return result
+end
 
+-- layer holding `block_id`, tiled or floating => layer; detached / unknown => nil
+local function layer_find(session_id, block_id)
+  local view = call('session.view', { session_id = session_id })
   for _, window in ipairs(view.windows or {}) do
     for _, layer in ipairs(window.layers or {}) do
       for _, block in ipairs(layer.blocks or {}) do
@@ -165,16 +172,13 @@ local function pane_move(ctx, direction)
   assert(anchor_id ~= nil)
   assert(anchor_id ~= ctx.block_id)
 
-  local _, err = rex.call('session.move_block', {
+  call('session.move_block', {
     session_id = ctx.session_id,
     block_id = ctx.block_id,
     anchor_block_id = anchor_id,
     direction = spec.axis,
     side = side,
   })
-  if err ~= nil then
-    error(err, 0)
-  end
 end
 
 rex.action {
@@ -192,11 +196,7 @@ rex.action {
   run = function(ctx, args)
     assert(ctx.session_id ~= nil)
     assert(ctx.block_id ~= nil)
-
-    local _, err = rex.call('block.close', { session_id = ctx.session_id, block_id = ctx.block_id })
-    if err ~= nil then
-      error(err, 0)
-    end
+    call('block.close', { session_id = ctx.session_id, block_id = ctx.block_id })
   end,
 }
 
@@ -242,10 +242,7 @@ local function pane_float(ctx)
   bounds_assert(x, y, w, h)
 
   -- float_block keeps focus => pressed pane stays focused
-  local _, err = rex.call('session.float_block', { session_id = ctx.session_id, block_id = ctx.block_id, bounds = { x, y, w, h } })
-  if err ~= nil then
-    error(err, 0)
-  end
+  call('session.float_block', { session_id = ctx.session_id, block_id = ctx.block_id, bounds = { x, y, w, h } })
 end
 
 rex.action {
@@ -284,15 +281,7 @@ end
 
 local function float_bounds_set(ctx, layer, x, y, w, h)
   bounds_assert(x, y, w, h)
-
-  local _, err = rex.call('session.resize_layer', {
-    session_id = ctx.session_id,
-    layer_id = layer.layer_id,
-    bounds = { x, y, w, h },
-  })
-  if err ~= nil then
-    error(err, 0)
-  end
+  call('session.resize_layer', { session_id = ctx.session_id, layer_id = layer.layer_id, bounds = { x, y, w, h } })
 end
 
 -- right/bottom edge by FLOAT_STEP, x/y kept; clamped inside tab; tiled pane => no-op
@@ -405,16 +394,12 @@ rex.action {
 -- new shell float at popup size (POPUP_BOUNDS), in ctx pane's cwd; ctx pane gone / no cwd => shell default
 local function float_new(ctx)
   assert(ctx.session_id ~= nil)
-
-  local _, err = rex.call('session.new_layer', {
+  call('session.new_layer', {
     session_id = ctx.session_id,
     bounds = POPUP_BOUNDS,
     focus = true,
     layout = { block = { flavor = SHELL, options = { cwd = block_pwd(ctx) } } },
   })
-  if err ~= nil then
-    error(err, 0)
-  end
 end
 
 rex.action {
@@ -476,25 +461,12 @@ end
 local function layer_focus(session_id, layer_id)
   assert(session_id ~= nil)
   assert(layer_id ~= nil)
-
-  local _, err = rex.call('session.set_layer_state', {
-    session_id = session_id,
-    layer_id = layer_id,
-    state = 'normal',
-    focus = true,
-  })
-  if err ~= nil then
-    error(err, 0)
-  end
+  call('session.set_layer_state', { session_id = session_id, layer_id = layer_id, state = 'normal', focus = true })
 end
 
 -- `window_id`'s focused block; window gone => nil
 local function window_focused_block_id(session_id, window_id)
-  local view, err = rex.call('session.view', { session_id = session_id })
-  if err ~= nil then
-    error(err, 0)
-  end
-
+  local view = call('session.view', { session_id = session_id })
   for _, window in ipairs(view.windows or {}) do
     if window.window_id == window_id then
       return window.focused_block_id
@@ -526,11 +498,7 @@ end
 local function float_pick(ctx)
   assert(ctx.session_id ~= nil)
 
-  local view, err = rex.call('session.view', { session_id = ctx.session_id })
-  if err ~= nil then
-    error(err, 0)
-  end
-
+  local view = call('session.view', { session_id = ctx.session_id })
   local items = float_pick_items(ctx.session_id, view)
   if #items == 0 then
     return
@@ -585,10 +553,7 @@ local function float_minimize(ctx)
   end
 
   window_focus_tiled(ctx.session_id, window)
-  local _, err = rex.call('session.set_layer_state', { session_id = ctx.session_id, layer_id = layer.layer_id, state = 'minimized' })
-  if err ~= nil then
-    error(err, 0)
-  end
+  call('session.set_layer_state', { session_id = ctx.session_id, layer_id = layer.layer_id, state = 'minimized' })
 end
 
 rex.action {
