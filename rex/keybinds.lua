@@ -137,6 +137,14 @@ rex.bind(PREFIX .. '>o', 'pane.focus_next')
 rex.bind(PREFIX .. '>w', 'client.palette.toggle')
 rex.bind(PREFIX .. '>shift+,', 'client.tab.move.backward')
 rex.bind(PREFIX .. '>shift+.', 'client.tab.move.forward')
+-- tmux copy-mode-vi C-u / C-d; prefix only enters `scroll` mode, then 0.3 page back / forward until esc
+rex.mode('scroll', { exclusive = true })
+for key, count in pairs { u = -0.3, d = 0.3 } do
+  rex.bind(PREFIX .. '>ctrl+' .. key, 'client.mode.enter', { name = 'scroll' })
+  rex.bind('scroll/ctrl+' .. key, 'client.scroll.pages', { count = count })
+  rex.bind('scroll/' .. key, 'client.scroll.pages', { count = count })
+end
+rex.bind('scroll/enter', 'client.mode.exit')
 
 -- tmux copy-mode-vi; v / ctrl+v / y / $ match tmux.conf; `_` => `0` or `^` in rex
 rex.bind(PREFIX .. '>[', 'pane.copy_mode.enter')
