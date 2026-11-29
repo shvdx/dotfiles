@@ -1,16 +1,25 @@
--- floating popups: lazygit, nvim tasks, scratch terminal
+-- floating popups: lazygit, nvim tasks; scratch terminal => client.quick_terminal.toggle
 local consts = require 'consts'
 local SHELL = consts.SHELL
 local TERMINAL = consts.TERMINAL
 local POPUP_BOUNDS = consts.POPUP_BOUNDS
-local SCRATCH_LABEL = consts.SCRATCH_LABEL
-local SCRATCH_SESSION_LABEL = consts.SCRATCH_SESSION_LABEL
--- session.list bound
-local SESSIONS_MAX = 64
--- scratch split tree bounds
-local LAYOUT_DEPTH_MAX = 32
-local SCRATCH_PANES_MAX = 64
+-- scratch => client.quick_terminal.toggle
+-- local SCRATCH_LABEL = consts.SCRATCH_LABEL
+-- local SCRATCH_SESSION_LABEL = consts.SCRATCH_SESSION_LABEL
+-- -- session.list bound
+-- local SESSIONS_MAX = 64
+-- -- scratch split tree bounds
+-- local LAYOUT_DEPTH_MAX = 32
+-- local SCRATCH_PANES_MAX = 64
 local TASKS_DIR = consts.TASKS_DIR
+
+-- rex.call / rex.session.* (result, err) => result; err => raise
+local function check(result, err)
+  if err ~= nil then
+    error(err, 0)
+  end
+  return result
+end
 
 -- focused terminal's last reported cwd; file://host/a%20b => /a b; else nil
 local function block_pwd(ctx)
@@ -34,24 +43,16 @@ end
 -- floating popup; block closes when `command` exits => layer closes
 local function popup_open(options, label)
   assert(type(options) == 'table')
-
-  local _, err = rex.session.new_layer {
+  check(rex.session.new_layer {
     bounds = POPUP_BOUNDS,
     focus = true,
     layout = rex.layout.block { flavor = SHELL, label = label, options = options },
-  }
-  if err ~= nil then
-    error(err, 0)
-  end
+  })
 end
 
 -- first block labelled `label` in this session; else nil
 local function block_find(label)
-  local result, err = rex.session.list_blocks {}
-  if err ~= nil then
-    error(err, 0)
-  end
-
+  local result = check(rex.session.list_blocks {})
   for _, block in ipairs(result.blocks or {}) do
     if block.label == label then
       return block
@@ -71,6 +72,8 @@ local function popup_command(argv)
   return command
 end
 
+-- one scratch for every session => client.quick_terminal.toggle
+--[==[
 -- rex.call => result; err => raise
 local function call(method, params)
   local result, err = rex.call(method, params)
@@ -220,47 +223,31 @@ local function scratch_park(session_id, block_id, park_id)
     focus = true,
   })
 end
+]==]
 
 -- tmux shows one popup at a time
 local POPUP_LABELS = consts.POPUP_LABELS
 
 -- rex refocuses an arbitrary pane on close/hide => tiled layer focused first (its last focused pane)
--- => popup unfocused => rex keeps focus; lazygit => close (no state), scratch => park session,
--- others => detach (keep state)
+-- => popup unfocused => rex keeps focus; lazygit => close (no state), others => detach (keep state)
 local function popup_dismiss(ctx, block, tiled_layer_id)
   if tiled_layer_id ~= nil then
-    local _, focus_err = rex.call('session.set_layer_state', {
-      session_id = ctx.session_id,
-      layer_id = tiled_layer_id,
-      state = 'normal',
-      focus = true,
-    })
-    if focus_err ~= nil then
-      error(focus_err, 0)
-    end
+    check(rex.call('session.set_layer_state', { session_id = ctx.session_id, layer_id = tiled_layer_id, state = 'normal', focus = true }))
   end
 
-  local _, err
   if block.label == 'lazygit' then
-    _, err = rex.call('block.close', { session_id = ctx.session_id, block_id = block.block_id })
-  elseif block.label == SCRATCH_LABEL then
-    scratch_park(ctx.session_id, block.block_id, scratch_park_session_id())
+    check(rex.call('block.close', { session_id = ctx.session_id, block_id = block.block_id }))
+  -- elseif block.label == SCRATCH_LABEL then -- => client.quick_terminal.toggle
+  --   scratch_park(ctx.session_id, block.block_id, scratch_park_session_id())
   else
-    _, err = rex.session.detach_block { block_id = block.block_id }
-  end
-
-  if err ~= nil then
-    error(err, 0)
+    check(rex.session.detach_block { block_id = block.block_id })
   end
 end
 
 -- dismiss active tab's popups except `keep_label`
 -- => first tiled pane (move_block anchor), tiled layer, active tab; no tiled panes => nil, nil
 local function popups_dismiss(ctx, keep_label)
-  local view, err = rex.call('session.view', { session_id = ctx.session_id })
-  if err ~= nil then
-    error(err, 0)
-  end
+  local view = check(rex.call('session.view', { session_id = ctx.session_id }))
 
   -- view lists the tiled layer first => tiled_layer_id set before any popup is dismissed
   local anchor, tiled_layer_id = nil, nil
@@ -303,20 +290,9 @@ local function float_toggle(ctx, label, options)
   end
 
   -- detached block can't float directly => split beside any tiled pane, then float out
-  local _, err = rex.session.move_block { block_id = block.block_id, anchor_block_id = anchor }
-  if err ~= nil then
-    error(err, 0)
-  end
-
-  _, err = rex.session.float_block { block_id = block.block_id, bounds = POPUP_BOUNDS }
-  if err ~= nil then
-    error(err, 0)
-  end
-
-  _, err = rex.session.focus_block { block_id = block.block_id }
-  if err ~= nil then
-    error(err, 0)
-  end
+  check(rex.session.move_block { block_id = block.block_id, anchor_block_id = anchor })
+  check(rex.session.float_block { block_id = block.block_id, bounds = POPUP_BOUNDS })
+  check(rex.session.focus_block { block_id = block.block_id })
 end
 
 -- open => close (lazygit keeps no state); none => open in cwd of pane the key was pressed in
@@ -329,7 +305,7 @@ rex.action {
   end,
 }
 
--- hide/show like scratch => unsaved nvim edits survive the toggle
+-- hide => detach, nvim keeps running => unsaved edits survive the toggle
 rex.action {
   name = 'tasks_popup',
   title = 'Tasks Popup',
@@ -343,6 +319,8 @@ rex.action {
   end,
 }
 
+-- one scratch for every session => client.quick_terminal.toggle
+--[==[
 -- parked scratch tab => this session; first pane beside `anchor`, floated, rest rebuilt in the float;
 -- tab empties => closes; scratch pane focused
 local function scratch_show(ctx, block, park_id, anchor)
@@ -410,5 +388,6 @@ rex.action {
     scratch_toggle(ctx)
   end,
 }
+]==]
 
 return { block_pwd = block_pwd }
