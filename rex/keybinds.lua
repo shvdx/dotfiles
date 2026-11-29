@@ -202,6 +202,7 @@ rex.bind(PREFIX .. '>.', 'pane.rename')
 -- popups
 rex.bind('alt+l', 'lazygit_popup')
 rex.bind('alt+t', 'tasks_popup')
--- rex.bind('alt+g', 'scratch_toggle') -- => client.quick_terminal.toggle (app settings shortcut)
+rex.bind('alt+g', 'client.quick_terminal.toggle')
+rex.bind('ctrl+`', 'client.visibility.toggle')
 
 rex.bind(PREFIX .. '>r', 'client.config.reload')
