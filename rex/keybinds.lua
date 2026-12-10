@@ -104,10 +104,6 @@ rex.bind('resize/enter', 'client.mode.exit')
 for index = 1, 9 do
   rex.bind('alt+' .. index, 'tab_goto', { index = index })
 end
--- sessions by sidebar position => tabs.lua
-for index = 1, 9 do
-  rex.bind('alt+shift+' .. index, 'session_goto', { index = index })
-end
 rex.bind('alt+n', 'client.tab.next')
 rex.bind('alt+p', 'client.tab.previous')
 rex.bind('alt+shift+n', 'session.next')
