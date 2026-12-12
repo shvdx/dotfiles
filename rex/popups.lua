@@ -1,4 +1,4 @@
--- floating popups: lazygit, nvim tasks; scratch terminal => client.quick_terminal.toggle
+-- floating popups: lazygit; scratch terminal => client.quick_terminal.toggle
 local consts = require 'consts'
 local SHELL = consts.SHELL
 local TERMINAL = consts.TERMINAL
@@ -11,7 +11,6 @@ local POPUP_BOUNDS = consts.POPUP_BOUNDS
 -- -- scratch split tree bounds
 -- local LAYOUT_DEPTH_MAX = 32
 -- local SCRATCH_PANES_MAX = 64
-local TASKS_DIR = consts.TASKS_DIR
 
 -- rex.call / rex.session.* (result, err) => result; err => raise
 local function check(result, err)
@@ -302,20 +301,6 @@ rex.action {
   run = function(ctx, args)
     assert(ctx.session_id ~= nil)
     float_toggle(ctx, 'lazygit', { command = popup_command { 'lazygit' }, cwd = block_pwd(ctx) })
-  end,
-}
-
--- hide => detach, nvim keeps running => unsaved edits survive the toggle
-rex.action {
-  name = 'tasks_popup',
-  title = 'Tasks Popup',
-  run = function(ctx, args)
-    local mkdir = rex.exec({ 'mkdir', '-p', TASKS_DIR }, { timeout = 5 })
-    if not mkdir.ok then
-      error(mkdir.stderr, 0)
-    end
-
-    float_toggle(ctx, 'tasks', { command = popup_command { 'nvim', 'tasks.md' }, cwd = TASKS_DIR })
   end,
 }
 
