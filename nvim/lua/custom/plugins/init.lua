@@ -10,7 +10,7 @@ vim.opt.cmdheight = 0
 return {
   'ThePrimeagen/vim-be-good',
   'williamboman/mason.nvim',
-  'mg979/vim-visual-multi',
+  -- 'mg979/vim-visual-multi', -- => native multicursor (0.13, :h mcursor)
 
   -- {
   --   'cordx56/rustowl',

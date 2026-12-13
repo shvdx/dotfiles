@@ -11,6 +11,7 @@ vim.o.shiftwidth = 4
 
 vim.g.load_netrw = 1
 vim.g.load_netrwPlugin = 1
+vim.g.loaded_nvim_dir_plugin = 1 -- snacks replace_netrw owns dir buffers
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = true
@@ -118,7 +119,23 @@ vim.o.foldlevelstart = 99 -- open all folds on file open; fold on demand
 
 -- Clear highlights on search when pressing <Esc> in normal mode
 --  See `:help hlsearch`
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>') -- => also clears multicursors
+local mcursor_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+-- <C-l> is window nav => native mcursor-clear unreachable; <Esc> clears instead
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
+
+-- vim-visual-multi style <C-n>: N presses => N cursors on N matches
+vim.keymap.set('n', '<C-n>', function()
+  if #vim.api.nvim_buf_get_extmarks(0, mcursor_ns, 0, -1, { limit = 1 }) == 0 then
+    vim.cmd 'normal! *N' -- first press: @/ = word under cursor; back to its start
+  else
+    vim.cmd 'normal! n'
+  end
+  vim.cmd 'normal! 1Q'
+end, { desc = 'Multicursor: add cursor at next match' })
 
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
@@ -160,12 +177,13 @@ vim.keymap.set('n', '<C-u>', '<C-u>zz', { desc = 'Scroll up half page (centered)
 
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
+--  See `:help vim.hl.hl_op()`
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    -- vim.hl.on_yank() -- => vim.hl.hl_op(), deprecated in 0.13
+    vim.hl.hl_op()
   end,
 })
 
