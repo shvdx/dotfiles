@@ -184,9 +184,10 @@ rex.bind('alt+k', 'com.superlogical.terminal.clear')
 -- nvim <M-j>; ESC j directly => works without option-as-alt (macOS option+j => ∆)
 rex.bind('alt+j', 'com.superlogical.terminal.write', { data = '\27j' })
 
--- sessions; rex has no MRU "last session" => previous in session order
+-- sessions; tmux `L` switch-client -l => session_last => tabs.lua
 rex.bind(PREFIX .. '>s', 'session.switch')
-rex.bind(PREFIX .. '>shift+l', 'session.previous')
+-- rex.bind(PREFIX .. '>shift+l', 'session.previous') -- => session_last
+rex.bind(PREFIX .. '>shift+l', 'session_last')
 -- list modes active only while open; ctrl => plain j/k still types into the filter
 for _, list in ipairs { 'switcher', 'palette', 'activity' } do
   rex.bind(list .. '/ctrl+j', 'client.list.next')

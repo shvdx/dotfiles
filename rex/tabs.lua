@@ -50,3 +50,34 @@ rex.action {
     tab_goto(ctx, args.index)
   end,
 }
+
+-- tmux switch-client -l; focus history is per server => local sessions only
+-- remote or no other session in history => session.previous (sidebar order)
+local function session_last(ctx)
+  assert(ctx.session_id ~= nil)
+
+  if ctx.server ~= nil then
+    rex.client.queue 'session.previous'
+    return
+  end
+
+  local last, err = rex.call('focus_history.reverse', { not_session_id = ctx.session_id })
+  if err ~= nil then
+    error(err, 0)
+  end
+  if last == nil or last.session_id == nil then
+    rex.client.queue 'session.previous'
+    return
+  end
+  assert(last.session_id ~= ctx.session_id)
+
+  rex.client.queue('session.select', { session_id = last.session_id, window_id = last.window_id })
+end
+
+rex.action {
+  name = 'session_last',
+  title = 'Go to Last Session',
+  run = function(ctx)
+    session_last(ctx)
+  end,
+}
