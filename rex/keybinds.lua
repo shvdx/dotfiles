@@ -187,6 +187,11 @@ rex.bind('alt+j', 'com.superlogical.terminal.write', { data = '\27j' })
 -- sessions; rex has no MRU "last session" => previous in session order
 rex.bind(PREFIX .. '>s', 'session.switch')
 rex.bind(PREFIX .. '>shift+l', 'session.previous')
+-- list modes active only while open; ctrl => plain j/k still types into the filter
+for _, list in ipairs { 'switcher', 'palette', 'activity' } do
+  rex.bind(list .. '/ctrl+j', 'client.list.next')
+  rex.bind(list .. '/ctrl+k', 'client.list.previous')
+end
 
 -- tmux defaults: `,` rename-window, `$` rename-session (shift+4 on US layout)
 rex.bind(PREFIX .. '>,', 'client.tab.rename')
