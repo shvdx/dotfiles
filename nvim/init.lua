@@ -43,17 +43,18 @@ vim.o.showmode = false
 --  See `:help 'clipboard'`
 vim.schedule(function()
   vim.o.clipboard = 'unnamedplus'
-  -- headless linux (no X/wayland) => no clipboard tool; copy via OSC 52 through rex
+  -- headless linux (no X/wayland) => no clipboard tool; copy + paste via OSC 52 through rex
   if vim.fn.has 'linux' == 1 and vim.env.DISPLAY == nil and vim.env.WAYLAND_DISPLAY == nil then
     local osc52 = require 'vim.ui.clipboard.osc52'
-    -- paste from unnamed reg; OSC 52 read can block on a terminal permission prompt
-    local function paste()
-      return vim.split(vim.fn.getreg '', '\n'), vim.fn.getregtype ''
-    end
+    -- -- paste from unnamed reg; OSC 52 read can block on a terminal permission prompt
+    -- local function paste()
+    --   return vim.split(vim.fn.getreg '', '\n'), vim.fn.getregtype ''
+    -- end -- => osc52.paste; rex clipboard read access = allow => no prompt
     vim.g.clipboard = {
       name = 'osc52',
       copy = { ['+'] = osc52.copy '+', ['*'] = osc52.copy '*' },
-      paste = { ['+'] = paste, ['*'] = paste },
+      -- paste = { ['+'] = paste, ['*'] = paste }, -- => osc52.paste
+      paste = { ['+'] = osc52.paste '+', ['*'] = osc52.paste '*' },
     }
   end
 end)
