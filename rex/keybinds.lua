@@ -205,7 +205,8 @@ rex.bind(PREFIX .. '>.', 'pane.rename')
 
 -- popups
 -- rex.bind('alt+l', 'lazygit_popup') -- => rxb_diff_popup
-rex.bind('alt+l', 'rxb_diff_popup')
+-- rex.bind('alt+l', 'rxb_diff_popup') -- => alt+d
+rex.bind('alt+d', 'rxb_diff_popup')
 rex.bind('alt+g', 'client.quick_terminal.toggle')
 rex.bind('ctrl+`', 'client.visibility.toggle')
 
