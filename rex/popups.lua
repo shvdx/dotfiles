@@ -1,4 +1,4 @@
--- floating popups: lazygit; scratch terminal => client.quick_terminal.toggle
+-- floating popups: rxb diff; scratch terminal => client.quick_terminal.toggle
 local consts = require 'consts'
 local SHELL = consts.SHELL
 local TERMINAL = consts.TERMINAL
@@ -228,13 +228,14 @@ end
 local POPUP_LABELS = consts.POPUP_LABELS
 
 -- rex refocuses an arbitrary pane on close/hide => tiled layer focused first (its last focused pane)
--- => popup unfocused => rex keeps focus; lazygit => close (no state), others => detach (keep state)
+-- => popup unfocused => rex keeps focus; rxb_diff => close (no state), others => detach (keep state)
 local function popup_dismiss(ctx, block, tiled_layer_id)
   if tiled_layer_id ~= nil then
     check(rex.call('session.set_layer_state', { session_id = ctx.session_id, layer_id = tiled_layer_id, state = 'normal', focus = true }))
   end
 
-  if block.label == 'lazygit' then
+  -- if block.label == 'lazygit' then -- => rxb_diff
+  if block.label == 'rxb_diff' then
     check(rex.call('block.close', { session_id = ctx.session_id, block_id = block.block_id }))
   -- elseif block.label == SCRATCH_LABEL then -- => client.quick_terminal.toggle
   --   scratch_park(ctx.session_id, block.block_id, scratch_park_session_id())
@@ -294,13 +295,15 @@ local function float_toggle(ctx, label, options)
   check(rex.session.focus_block { block_id = block.block_id })
 end
 
--- open => close (lazygit keeps no state); none => open in cwd of pane the key was pressed in
+-- open => close (rxb diff keeps no state); none => open in cwd of pane the key was pressed in
+-- lazygit => rxb diff
 rex.action {
-  name = 'lazygit_popup',
-  title = 'Lazygit Popup',
+  name = 'rxb_diff_popup',
+  title = 'rxb diff Popup',
   run = function(ctx, args)
     assert(ctx.session_id ~= nil)
-    float_toggle(ctx, 'lazygit', { command = popup_command { 'lazygit' }, cwd = block_pwd(ctx) })
+    -- float_toggle(ctx, 'lazygit', { command = popup_command { 'lazygit' }, cwd = block_pwd(ctx) }) -- => rxb diff
+    float_toggle(ctx, 'rxb_diff', { command = popup_command { 'rxb', 'diff' }, cwd = block_pwd(ctx) })
   end,
 }
 

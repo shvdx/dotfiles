@@ -13,7 +13,8 @@ consts.POPUP_BOUNDS = { 0.04, 0.04, 0.92, 0.92 }
 -- -- one scratch pane for every session parks here while hidden; tmux `new-session -A -s scratch`
 -- consts.SCRATCH_SESSION_LABEL = 'scratch'
 -- floating popups owned by popups.lua; tmux shows one at a time, session save skips them
-consts.POPUP_LABELS = { lazygit = true } -- [consts.SCRATCH_LABEL] = true => no scratch
+-- consts.POPUP_LABELS = { lazygit = true } -- => rxb_diff
+consts.POPUP_LABELS = { rxb_diff = true } -- [consts.SCRATCH_LABEL] = true => no scratch
 
 -- session save/restore => built-in session restore
 -- consts.SESSIONS_PATH = os.getenv 'HOME' .. '/.local/state/rex-sessions.json'

@@ -204,7 +204,8 @@ rex.bind(PREFIX .. '>.', 'pane.rename')
 -- rex.bind(PREFIX .. '>ctrl+s', 'session_save') -- => built-in session restore
 
 -- popups
-rex.bind('alt+l', 'lazygit_popup')
+-- rex.bind('alt+l', 'lazygit_popup') -- => rxb_diff_popup
+rex.bind('alt+l', 'rxb_diff_popup')
 rex.bind('alt+g', 'client.quick_terminal.toggle')
 rex.bind('ctrl+`', 'client.visibility.toggle')
 
