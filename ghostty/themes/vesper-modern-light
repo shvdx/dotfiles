@@ -1,6 +1,7 @@
 background            = #FAFAFA
 foreground            = #1A1A1A
-cursor-color          = #C47A4A
+# cursor-color          = #C47A4A => palette 2, same as rex
+cursor-color          = #1A8A6A
 cursor-text           = #FAFAFA
 selection-background  = #DEDEDE
 selection-foreground  = #1A1A1A
