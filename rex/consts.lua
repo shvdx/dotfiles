@@ -5,6 +5,7 @@ local consts = {}
 consts.PREFIX = 'ctrl+a'
 consts.SHELL = 'com.superlogical.terminal.shell'
 consts.TERMINAL = 'com.superlogical.terminal'
+consts.FILE_BROWSER = 'com.superlogical.fs.browser'
 
 -- tmux display-popup -w 92% -h 92%, centered; { x, y, w, h } fractions
 consts.POPUP_BOUNDS = { 0.04, 0.04, 0.92, 0.92 }
@@ -14,7 +15,8 @@ consts.POPUP_BOUNDS = { 0.04, 0.04, 0.92, 0.92 }
 -- consts.SCRATCH_SESSION_LABEL = 'scratch'
 -- floating popups owned by popups.lua; tmux shows one at a time, session save skips them
 -- consts.POPUP_LABELS = { lazygit = true } -- => rxb_diff
-consts.POPUP_LABELS = { rxb_diff = true } -- [consts.SCRATCH_LABEL] = true => no scratch
+-- consts.POPUP_LABELS = { rxb_diff = true } -- => + files
+consts.POPUP_LABELS = { rxb_diff = true, files = true } -- [consts.SCRATCH_LABEL] = true => no scratch
 
 -- session save/restore => built-in session restore
 -- consts.SESSIONS_PATH = os.getenv 'HOME' .. '/.local/state/rex-sessions.json'

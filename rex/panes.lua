@@ -485,8 +485,10 @@ local function float_pick_refocus(session_id, window_id, layer_id, opener_block_
   assert(opener_block_id ~= nil)
 
   for _ = 1, FLOAT_PICK_POLL_COUNT_MAX do
-    -- rex.exec => server keeps handling keys while this action waits
-    rex.exec({ 'sleep', tostring(FLOAT_PICK_POLL_S) }, { timeout = 5 })
+    -- -- rex.exec => server keeps handling keys while this action waits
+    -- rex.exec({ 'sleep', tostring(FLOAT_PICK_POLL_S) }, { timeout = 5 }) -- => rex.sleep
+    -- pauses only this action => keys keep working; no sleep process per poll
+    rex.sleep(FLOAT_PICK_POLL_S)
     if window_focused_block_id(session_id, window_id) == opener_block_id then
       layer_focus(session_id, layer_id)
       return
@@ -507,7 +509,7 @@ local function float_pick(ctx)
   local layer_id, why = rex.ui.pick { title = 'Floating panes', placeholder = 'Filter floats', items = items, confirm = 'Show' }
   if layer_id == nil then
     if why ~= 'cancelled' then
-      -- rex.log('warn', 'float_pick: ' .. tostring(why)) -- => error; rex.log no-op in config since 1.0.1
+      -- rex.log('warn', 'float_pick: ' .. tostring(why)) -- => error; shows in the app, rex.log only reaches the server log
       error('float_pick: ' .. tostring(why), 0)
     end
     return
