@@ -1,4 +1,4 @@
--- floating popups: rxb diff, file browser; scratch terminal => client.quick_terminal.toggle
+-- floating popups: rxb diff, rxb task, file browser; scratch terminal => client.quick_terminal.toggle
 local consts = require 'consts'
 local SHELL = consts.SHELL
 local TERMINAL = consts.TERMINAL
@@ -229,10 +229,10 @@ end
 -- tmux shows one popup at a time
 local POPUP_LABELS = consts.POPUP_LABELS
 -- popups closed on dismiss; no state worth keeping => next open starts in the pane's cwd
-local POPUP_CLOSE_LABELS = { rxb_diff = true, files = true }
+local POPUP_CLOSE_LABELS = { rxb_diff = true, rxb_task = true, files = true }
 
 -- rex refocuses an arbitrary pane on close/hide => tiled layer focused first (its last focused pane)
--- => popup unfocused => rex keeps focus; rxb_diff, files => close (reopen in cwd), others => detach (keep state)
+-- => popup unfocused => rex keeps focus; rxb_diff, rxb_task, files => close (reopen in cwd), others => detach (keep state)
 local function popup_dismiss(ctx, block, tiled_layer_id)
   if tiled_layer_id ~= nil then
     check(rex.call('session.set_layer_state', { session_id = ctx.session_id, layer_id = tiled_layer_id, state = 'normal', focus = true }))
@@ -309,6 +309,16 @@ rex.action {
     assert(ctx.session_id ~= nil)
     -- float_toggle(ctx, 'lazygit', { command = popup_command { 'lazygit' }, cwd = block_pwd(ctx) }) -- => rxb diff
     float_toggle(ctx, 'rxb_diff', SHELL, { command = popup_command { 'rxb', 'diff' }, cwd = block_pwd(ctx) })
+  end,
+}
+
+-- tmux M-t tasks => rxb task; open => close; none => open in cwd of pane the key was pressed in
+rex.action {
+  name = 'rxb_task_popup',
+  title = 'rxb task Popup',
+  run = function(ctx, args)
+    assert(ctx.session_id ~= nil)
+    float_toggle(ctx, 'rxb_task', SHELL, { command = popup_command { 'rxb', 'task' }, cwd = block_pwd(ctx) })
   end,
 }
 

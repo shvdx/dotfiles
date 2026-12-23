@@ -16,7 +16,8 @@ consts.POPUP_BOUNDS = { 0.04, 0.04, 0.92, 0.92 }
 -- floating popups owned by popups.lua; tmux shows one at a time, session save skips them
 -- consts.POPUP_LABELS = { lazygit = true } -- => rxb_diff
 -- consts.POPUP_LABELS = { rxb_diff = true } -- => + files
-consts.POPUP_LABELS = { rxb_diff = true, files = true } -- [consts.SCRATCH_LABEL] = true => no scratch
+-- consts.POPUP_LABELS = { rxb_diff = true, files = true } -- => + rxb_task
+consts.POPUP_LABELS = { rxb_diff = true, rxb_task = true, files = true } -- [consts.SCRATCH_LABEL] = true => no scratch
 
 -- session save/restore => built-in session restore
 -- consts.SESSIONS_PATH = os.getenv 'HOME' .. '/.local/state/rex-sessions.json'
