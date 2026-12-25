@@ -1,4 +1,5 @@
 require 'popups'
 require 'panes'
 require 'tabs'
+require 'resume'
 require 'keybinds'
