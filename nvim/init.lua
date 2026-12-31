@@ -190,6 +190,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 
 -- rex session restore; before lazy so its git children never see OSC7577_TOKEN
 require 'custom.rex_resume'
+require 'custom.review'
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
