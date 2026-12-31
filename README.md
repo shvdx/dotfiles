@@ -10,14 +10,23 @@ ln -s dotfiles/tmux tmux
 ln -s dotfiles/ghostty ghostty
 ln -s dotfiles/tuicr tuicr
 ln -s dotfiles/rex rex
+
 mkdir -p opencode
 cd opencode
 ln -s ../dotfiles/opencode/themes themes
+mkdir -p plugins
+for plugin in ~/.config/dotfiles/opencode/plugins/*/; do
+  plugin=${plugin%/}
+  ln -sfn "$plugin" "plugins/${plugin##*/}"
+done
+
 mkdir -p ~/.claude
 cd ~/.claude
 ln -s ~/.config/dotfiles/claude/themes /themes
+
 # agent system prompt and skills: link canonical copies into each harness (real files backed up to .bak)
 ~/.config/dotfiles/agents/setup.sh
+
 mkdir -p ~/Library/Application\ Support/lazygit
 ln -s ~/.config/dotfiles/lazygit/config.yml ~/Library/Application\ Support/lazygit/config.yml
 ```
