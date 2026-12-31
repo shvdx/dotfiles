@@ -16,6 +16,14 @@ ln -s ../dotfiles/opencode/themes themes
 mkdir -p ~/.claude
 cd ~/.claude
 ln -s ~/.config/dotfiles/claude/themes /themes
+# agent system prompt: one canonical copy in agent/, linked into each harness
+cd ~/.config/opencode
+for f in AGENTS.md UNSLOP.md RTK.md MEMORY_INSTRUCTIONS.md TIGERSTYLE.md; do ln -s ../dotfiles/agents/$f $f; done
+cd ~/.claude
+ln -s ../.config/dotfiles/agents/AGENTS.md CLAUDE.md
+for f in UNSLOP.md RTK.md MEMORY_INSTRUCTIONS.md TIGERSTYLE.md; do ln -s ../.config/dotfiles/agents/$f $f; done
+mkdir -p ~/.claude/skills
+ln -s ../../.config/dotfiles/agents/skills/tidy ~/.claude/skills/tidy
 mkdir -p ~/Library/Application\ Support/lazygit
 ln -s ~/.config/dotfiles/lazygit/config.yml ~/Library/Application\ Support/lazygit/config.yml
 ```
