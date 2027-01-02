@@ -391,12 +391,16 @@ rex.action {
   end,
 }
 
--- new shell float at popup size (POPUP_BOUNDS), in ctx pane's cwd; ctx pane gone / no cwd => shell default
+-- new float opens centered at half size; prefix>ctrl+f => fill (POPUP_BOUNDS)
+local FLOAT_NEW_BOUNDS = { 0.25, 0.25, 0.5, 0.5 }
+bounds_assert(unpack(FLOAT_NEW_BOUNDS))
+
+-- new shell float at FLOAT_NEW_BOUNDS, in ctx pane's cwd; ctx pane gone / no cwd => shell default
 local function float_new(ctx)
   assert(ctx.session_id ~= nil)
   call('session.new_layer', {
     session_id = ctx.session_id,
-    bounds = POPUP_BOUNDS,
+    bounds = FLOAT_NEW_BOUNDS,
     focus = true,
     layout = { block = { flavor = SHELL, options = { cwd = block_pwd(ctx) } } },
   })
