@@ -743,6 +743,7 @@ require('lazy').setup({
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
         automatic_installation = false,
+        automatic_enable = false, -- start on demand => :lsp enable <name>
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
@@ -757,7 +758,7 @@ require('lazy').setup({
 
       -- sourcekit-lsp ships in Xcode's toolchain, not Mason, so enable it directly.
       vim.lsp.config('sourcekit', { capabilities = capabilities })
-      vim.lsp.enable 'sourcekit'
+      -- vim.lsp.enable 'sourcekit' -- => :lsp enable sourcekit
     end,
   },
 
